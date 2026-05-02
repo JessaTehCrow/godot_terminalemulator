@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://ecvrvg72m284"]
+
+[node name="ColorRect" type="ColorRect"]
+anchors_preset = -1
+offset_left = 59.0
+offset_top = 43.0
+offset_right = 1067.0
+offset_bottom = 601.0

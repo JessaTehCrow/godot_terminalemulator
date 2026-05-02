@@ -1,0 +1,49 @@
+[gd_scene load_steps=7 format=3 uid="uid://bnq1qmk3islit"]
+
+[ext_resource type="Shader" uid="uid://cgeu5qhscxbjy" path="res://shaders/terminal.gdshader" id="1_6uqi0"]
+[ext_resource type="Texture2D" uid="uid://bdilxd3i8k6h2" path="res://fonts/data/atlas.bmp" id="2_ppyta"]
+[ext_resource type="Texture2D" uid="uid://bfvmpw7ch0ro3" path="res://fonts/data/font_lut.exr" id="3_ppyta"]
+[ext_resource type="Script" uid="uid://df4cjwygf5rph" path="res://scripts/buffer.gd" id="3_ykrsh"]
+[ext_resource type="Resource" uid="uid://c3xqne1x7775c" path="res://fonts/cascadiaMono.tres" id="5_ykrsh"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_g14j6"]
+shader = ExtResource("1_6uqi0")
+shader_parameter/font_atlas = ExtResource("2_ppyta")
+shader_parameter/font_lut = ExtResource("3_ppyta")
+shader_parameter/cursor_pos = Vector2i(0, 0)
+shader_parameter/cursor_blink_speed = 1.0
+shader_parameter/cursor_visible = true
+shader_parameter/grid_size = Vector2i(80, 25)
+shader_parameter/msdf_pixel_range = 2.0
+shader_parameter/total_buffer_height = 1000
+shader_parameter/scroll = 0
+shader_parameter/invalid_char_code = 11034
+shader_parameter/lutsize = 512
+
+[node name="Control" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Terminal" type="ColorRect" parent="."]
+texture_filter = 1
+texture_repeat = 1
+material = SubResource("ShaderMaterial_g14j6")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 29.0
+offset_top = 18.0
+offset_right = -21.0
+offset_bottom = -23.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("3_ykrsh")
+character_size = 2
+font = ExtResource("5_ykrsh")
+
+[connection signal="gui_input" from="Terminal" to="Terminal" method="_on_gui_input"]

@@ -1,0 +1,45 @@
+[gd_scene load_steps=7 format=3 uid="uid://cl084wgpiqanl"]
+
+[ext_resource type="Shader" uid="uid://ddxr2khrg03pv" path="res://shaders/terminal2.gdshader" id="1_knrfn"]
+[ext_resource type="Script" uid="uid://cvrtdsid1ae35" path="res://scripts/buffer3.gd" id="2_dckb6"]
+[ext_resource type="Resource" uid="uid://c3xqne1x7775c" path="res://fonts/cascadiaMono.tres" id="3_ewvw2"]
+[ext_resource type="Script" uid="uid://dcq4twl7fh7ic" path="res://scripts/terminal_settings.gd" id="4_m3g12"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ewvw2"]
+shader = ExtResource("1_knrfn")
+shader_parameter/uv_offset = Vector2(0, 0)
+shader_parameter/lutsize = 512
+shader_parameter/grid_size = Vector2i(0, 0)
+shader_parameter/selection = Vector2i(-1, -1)
+shader_parameter/cursor_pos = Vector2i(0, 0)
+shader_parameter/cursor_visible = true
+shader_parameter/cursor_blink_speed = 1.0
+shader_parameter/rainbow_enabled = true
+shader_parameter/rainbow_speed = 0.1
+shader_parameter/background_opacity = 0.685
+shader_parameter/blink_enabled = true
+shader_parameter/character_blink_speed = 0.5
+shader_parameter/bold_weight = 0.2
+shader_parameter/msdf_pixel_range = 3.0
+shader_parameter/invalid_char_code = 65533
+shader_parameter/font_weight = 1.0
+shader_parameter/line_thickness = 0.025
+
+[sub_resource type="Resource" id="Resource_mx7sg"]
+script = ExtResource("4_m3g12")
+font = ExtResource("3_ewvw2")
+background_opacity = 0.75
+metadata/_custom_type_script = "uid://dcq4twl7fh7ic"
+
+[node name="Terminal3" type="ColorRect"]
+material = SubResource("ShaderMaterial_ewvw2")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+focus_mode = 1
+script = ExtResource("2_dckb6")
+character_size = 9
+terminal_settings = SubResource("Resource_mx7sg")
+
+[connection signal="focus_entered" from="." to="." method="focus_gained"]
+[connection signal="focus_exited" from="." to="." method="focus_lost"]
