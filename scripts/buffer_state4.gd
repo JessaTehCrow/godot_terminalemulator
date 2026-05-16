@@ -188,6 +188,7 @@ func reset_empties():
 
 ### Cursor position functions ###
 func set_cursor(x:int=0, y:int=0):
+    print(x, y)
     cursor_position.x = clamp(x, 0, viewport_size.x - 1)
     cursor_position.y = clamp(y, 0, viewport_size.y - 1)
     wrap_pending = false
@@ -354,6 +355,17 @@ func clear_begin_of_screen():
         viewport_stream.seek(idx)
         viewport_stream.put_data(empty)
         viewport_line_depth[physical] = 0
+
+func clear_scroll():
+    var empty:PackedByteArray = create_empty_lines(1)
+    for x in range(scroll_region.x, scroll_region.y):
+        var physical:int = viewport_indices[x + scroll_region.x]
+        var idx:int = physical * viewport_size.x * BYTE_SIZE
+        viewport_stream.seek(idx)
+        viewport_stream.put_data(empty)
+        viewport_line_depth[physical] = 0
+    cursor_position.y = scroll_region.x
+    cursor_position.x = 0
 
 func clear_screen():
     viewport = create_empty_lines(viewport_size.y)
@@ -542,6 +554,7 @@ func resize(new_width:int, new_height:int):
     buffer_shift = 0
 
 func set_scroll_region(start:int=1, end:int=-1):
+    print("Scroll region: x", start, " y", end)
     if start < 1 or end > viewport_size.y: return
     if end == -1: end = viewport_size.y
     if start > end: return
@@ -641,14 +654,15 @@ func write_codes(data:Array[int]):
 func set_char(chr:String): # Sets at current cursor position
     set_code(chr.unicode_at(0))
 
-func set_code(code:int): # Sets at current cursor position
+### Sets at current cursor position
+func set_code(code:int): 
     set_code_at(cursor_position.x, cursor_position.y, code)
 
 func set_code_at(x:int, y:int, code:int): # Sets at x,y position (relative to viewport)
     if x < 0 or x >= viewport_size.x or y < 0 or y >= viewport_size.y: return
     var character:PackedByteArray = create_empty_chars(1)
     var physical:int = viewport_indices[y]
-    var idx:int = physical * viewport_size.x * BYTE_SIZE
+    var idx:int = (physical * viewport_size.x + x) * BYTE_SIZE
     var depth = viewport_line_depth[physical]
 
     character.encode_float(0, code)

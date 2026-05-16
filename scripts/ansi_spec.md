@@ -290,7 +290,7 @@ Extended color has 2 modes:
 > where `MP` is red, `MP1` is green, `MP2` is blue.
 > From `0` to `255`
 
-> `8 bit color` : `38 ; 5 ; MP`
+> `8 bit color` : `38 ; 5 ; MP`vv
 > Where `MP` is the color index
 > ![imeg](https://i.sstatic.net/L6yhm.png)
 

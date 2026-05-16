@@ -1,9 +1,11 @@
-[gd_scene load_steps=7 format=3 uid="uid://cl084wgpiqanl"]
+[gd_scene load_steps=9 format=3 uid="uid://cl084wgpiqanl"]
 
 [ext_resource type="Shader" uid="uid://ddxr2khrg03pv" path="res://shaders/terminal2.gdshader" id="1_knrfn"]
 [ext_resource type="Script" uid="uid://cvrtdsid1ae35" path="res://scripts/buffer3.gd" id="2_dckb6"]
-[ext_resource type="Resource" uid="uid://c3xqne1x7775c" path="res://fonts/cascadiaMono.tres" id="3_ewvw2"]
+[ext_resource type="Resource" uid="uid://dlb02pljknalt" path="res://fonts/loveska.tres" id="3_ewvw2"]
 [ext_resource type="Script" uid="uid://dcq4twl7fh7ic" path="res://scripts/terminal_settings.gd" id="4_m3g12"]
+[ext_resource type="Script" uid="uid://dhcr0jycvyf7l" path="res://line_editor.gd" id="5_m3g12"]
+[ext_resource type="Script" uid="uid://bapk1uju0byvg" path="res://local_manager.gd" id="6_mx7sg"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ewvw2"]
 shader = ExtResource("1_knrfn")
@@ -28,7 +30,20 @@ shader_parameter/line_thickness = 0.025
 [sub_resource type="Resource" id="Resource_mx7sg"]
 script = ExtResource("4_m3g12")
 font = ExtResource("3_ewvw2")
+foreground_color = Color(0.8560673, 0.85606724, 0.85606736, 1)
 background_opacity = 0.75
+green = Color(0.41066834, 0.79, 0.2607, 1)
+yellow = Color(0.87, 0.82824004, 0.24359998, 1)
+blue = Color(0.18700004, 0.5848, 0.85, 1)
+magenta = Color(0.7380835, 0.17849998, 0.85, 1)
+cyan = Color(0.21059997, 0.78, 0.71357006, 1)
+bright_black = Color(0.23031503, 0.23031491, 0.23031494, 1)
+bright_red = Color(1, 0.14999998, 0.14999998, 1)
+bright_green = Color(0.13999999, 1, 0.13999999, 1)
+bright_yellow = Color(1, 1, 0.13, 1)
+bright_blue = Color(0.13, 0.13, 1, 1)
+bright_magenta = Color(1, 0.120000005, 1, 1)
+bright_cyan = Color(0.14999998, 1, 1, 1)
 metadata/_custom_type_script = "uid://dcq4twl7fh7ic"
 
 [node name="Terminal3" type="ColorRect"]
@@ -41,5 +56,12 @@ script = ExtResource("2_dckb6")
 character_size = 9
 terminal_settings = SubResource("Resource_mx7sg")
 
+[node name="LineEditor" type="Node" parent="."]
+script = ExtResource("5_m3g12")
+
+[node name="Manager" type="Node" parent="."]
+script = ExtResource("6_mx7sg")
+
 [connection signal="focus_entered" from="." to="." method="focus_gained"]
 [connection signal="focus_exited" from="." to="." method="focus_lost"]
+[connection signal="gui_input" from="." to="LineEditor" method="_user_input"]
