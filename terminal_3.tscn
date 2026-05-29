@@ -37,6 +37,7 @@ shader_parameter/line_thickness = 0.025
 script = ExtResource("4_m3g12")
 font = ExtResource("10_ihqht")
 background_color = Color(0.14147204, 0.1307286, 0.16295281, 1)
+foreground_color = Color(0.8431839, 0.8431838, 0.8431839, 1)
 rainbow_speed = 0.15
 red = Color(0.76, 0.38633332, 0.38, 1)
 blue = Color(0.39519998, 0.48032007, 0.76, 1)
