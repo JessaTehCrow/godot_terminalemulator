@@ -40,6 +40,15 @@ var _cache_dirty:bool = true
 var _cached_packed:Array[int]
 
 
+func get_state() -> Dictionary:
+    return {"attributes":attributes, "fg":fg_color, "bg":bg_color}
+
+func set_state(state: Dictionary):
+    attributes = state["attributes"]
+    fg_color = state["fg"]
+    bg_color = state["bg"]
+
+
 func color_to_bgr32(col:Color) -> int:
     var out:int = int(col.b*255)
     out = (out << 8) + int(col.g*255)
@@ -70,6 +79,7 @@ func reset_background():
     bg_color = default_bg
     _cache_dirty = true
     _cache_id += 1
+    update_attributes()
 
 func set_foreground(color:Color):
     fg_color = color

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="TerminalFont" load_steps=4 format=3 uid="uid://dlb02pljknalt"]
+
+[ext_resource type="Texture2D" uid="uid://y2wmv4ekbm3c" path="res://fonts/data/Iosevka/atlas.png" id="1_ndypl"]
+[ext_resource type="Texture2D" uid="uid://bfd574plx6ch" path="res://fonts/data/Iosevka/font_lut.exr" id="2_7thbj"]
+[ext_resource type="Script" uid="uid://crm5s3atm3kyc" path="res://scripts/font.gd" id="3_btona"]
+
+[resource]
+script = ExtResource("3_btona")
+name = "Iosevka"
+atlas = ExtResource("1_ndypl")
+lookup_table = ExtResource("2_7thbj")
+lut_size = 512
+invalid_character_code = 5017
+weight_offset = 0.12
+metadata/_custom_type_script = "uid://crm5s3atm3kyc"

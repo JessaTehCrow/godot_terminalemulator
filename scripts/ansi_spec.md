@@ -1,10 +1,10 @@
-# Crow's ANSI specsheet
+# Blackfeather ANSI specsheet
 
 ___
 
 ## Contents
 
-- [Crow's ANSI specsheet](#crows-ansi-specsheet)
+- [Blackfeather ANSI specsheet](#blackfeather-ansi-specsheet)
   - [Contents](#contents)
   - [Terminology](#terminology)
   - [Starting Sequences](#starting-sequences)
@@ -208,6 +208,8 @@ This section has all CSI sequences, and what they do
 > `1` : Clears screen up to cursor
 > `2` : Clears entire screen
 > `3` : Clears entire screen and history
+> `4` : Clear scroll region and leave header/footer intact
+> `5` : Clear history
 
 > **Erase in Line**
 > `EL` : `CSI OP K`

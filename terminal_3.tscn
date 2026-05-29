@@ -1,24 +1,30 @@
-[gd_scene load_steps=9 format=3 uid="uid://cl084wgpiqanl"]
+[gd_scene load_steps=13 format=3 uid="uid://cl084wgpiqanl"]
 
 [ext_resource type="Shader" uid="uid://ddxr2khrg03pv" path="res://shaders/terminal2.gdshader" id="1_knrfn"]
 [ext_resource type="Script" uid="uid://cvrtdsid1ae35" path="res://scripts/buffer3.gd" id="2_dckb6"]
-[ext_resource type="Resource" uid="uid://dlb02pljknalt" path="res://fonts/loveska.tres" id="3_ewvw2"]
+[ext_resource type="Resource" uid="uid://dlb02pljknalt" path="res://fonts/Iosevka.tres" id="3_ewvw2"]
 [ext_resource type="Script" uid="uid://dcq4twl7fh7ic" path="res://scripts/terminal_settings.gd" id="4_m3g12"]
 [ext_resource type="Script" uid="uid://dhcr0jycvyf7l" path="res://line_editor.gd" id="5_m3g12"]
 [ext_resource type="Script" uid="uid://bapk1uju0byvg" path="res://local_manager.gd" id="6_mx7sg"]
+[ext_resource type="Resource" uid="uid://c3xqne1x7775c" path="res://fonts/cascadiaMono.tres" id="7_k6ocv"]
+[ext_resource type="Script" uid="uid://crm5s3atm3kyc" path="res://scripts/font.gd" id="7_srp5y"]
+[ext_resource type="Resource" uid="uid://cle4jhesudfv" path="res://fonts/FiraCode.tres" id="9_srp5y"]
+[ext_resource type="Resource" uid="uid://eq5inmyo5t7j" path="res://fonts/JuliaMono.tres" id="10_ihqht"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ewvw2"]
 shader = ExtResource("1_knrfn")
 shader_parameter/uv_offset = Vector2(0, 0)
+shader_parameter/background_opacity = 1.0
+shader_parameter/background_blur = 3.3970001613575
 shader_parameter/lutsize = 512
 shader_parameter/grid_size = Vector2i(0, 0)
 shader_parameter/selection = Vector2i(-1, -1)
 shader_parameter/cursor_pos = Vector2i(0, 0)
 shader_parameter/cursor_visible = true
-shader_parameter/cursor_blink_speed = 1.0
+shader_parameter/cursor_blink_speed = 0.27
+shader_parameter/cursor_blink_delay = 0.0
 shader_parameter/rainbow_enabled = true
 shader_parameter/rainbow_speed = 0.1
-shader_parameter/background_opacity = 0.685
 shader_parameter/blink_enabled = true
 shader_parameter/character_blink_speed = 0.5
 shader_parameter/bold_weight = 0.2
@@ -29,21 +35,18 @@ shader_parameter/line_thickness = 0.025
 
 [sub_resource type="Resource" id="Resource_mx7sg"]
 script = ExtResource("4_m3g12")
-font = ExtResource("3_ewvw2")
-foreground_color = Color(0.8560673, 0.85606724, 0.85606736, 1)
-background_opacity = 0.75
-green = Color(0.41066834, 0.79, 0.2607, 1)
-yellow = Color(0.87, 0.82824004, 0.24359998, 1)
-blue = Color(0.18700004, 0.5848, 0.85, 1)
-magenta = Color(0.7380835, 0.17849998, 0.85, 1)
-cyan = Color(0.21059997, 0.78, 0.71357006, 1)
-bright_black = Color(0.23031503, 0.23031491, 0.23031494, 1)
-bright_red = Color(1, 0.14999998, 0.14999998, 1)
-bright_green = Color(0.13999999, 1, 0.13999999, 1)
-bright_yellow = Color(1, 1, 0.13, 1)
-bright_blue = Color(0.13, 0.13, 1, 1)
-bright_magenta = Color(1, 0.120000005, 1, 1)
-bright_cyan = Color(0.14999998, 1, 1, 1)
+font = ExtResource("10_ihqht")
+background_color = Color(0.14147204, 0.1307286, 0.16295281, 1)
+rainbow_speed = 0.15
+red = Color(0.76, 0.38633332, 0.38, 1)
+blue = Color(0.39519998, 0.48032007, 0.76, 1)
+magenta = Color(0.68, 0.41480002, 0.67557997, 1)
+bright_red = Color(0.86, 0.30100003, 0.30100003, 1)
+bright_green = Color(0.31820002, 0.86, 0.31820002, 1)
+bright_yellow = Color(0.8508267, 0.86, 0.30960003, 1)
+bright_blue = Color(0.3154, 0.47835672, 0.83, 1)
+bright_magenta = Color(0.86, 0.43, 0.8528333, 1)
+bright_cyan = Color(0.34399998, 0.85140014, 0.86, 1)
 metadata/_custom_type_script = "uid://dcq4twl7fh7ic"
 
 [node name="Terminal3" type="ColorRect"]
@@ -61,6 +64,7 @@ script = ExtResource("5_m3g12")
 
 [node name="Manager" type="Node" parent="."]
 script = ExtResource("6_mx7sg")
+fonts = Array[ExtResource("7_srp5y")]([ExtResource("10_ihqht"), ExtResource("3_ewvw2"), ExtResource("7_k6ocv"), ExtResource("9_srp5y")])
 
 [connection signal="focus_entered" from="." to="." method="focus_gained"]
 [connection signal="focus_exited" from="." to="." method="focus_lost"]

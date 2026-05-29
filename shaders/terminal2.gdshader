@@ -1,6 +1,11 @@
 shader_type canvas_item;
 
 uniform vec2 uv_offset;
+uniform sampler2D SCREEN_TEXTURE : hint_screen_texture, filter_linear_mipmap;
+
+// Background stuff
+uniform float background_opacity: hint_range(0.0, 1.0) = 1.0;
+uniform float background_blur: hint_range(0.0, 5.0) = 0.0;
 
 // Buffers
 uniform sampler2D window_buffer : filter_nearest;
@@ -15,15 +20,15 @@ uniform ivec2 selection = ivec2(-1, -1);
 uniform ivec2 cursor_pos;
 uniform bool cursor_visible = true;
 uniform float cursor_blink_speed = 1.0;
+uniform float cursor_blink_delay; // (TIME + n), when smaller the cursor does not blink, when bigger the cursor blinks
 
 
 // Color stuff
 uniform bool rainbow_enabled = true;
 uniform float rainbow_speed = 0.1;
-uniform float background_opacity = 1.0;
 
 uniform bool blink_enabled = true;
-uniform float character_blink_speed = 0.5;
+uniform float character_blink_speed = 1;
 
 // Character stuff
 uniform float bold_weight = 0.2;
@@ -128,7 +133,7 @@ void fragment() {
     vec3 fg_color = vec3(int_to_rgb(int(round(buf_data.g)))) / 255.0;
     vec3 bg_color = vec3(int_to_rgb(int(round(buf_data.b)))) / 255.0;
     int attributes = int(round(buf_data.a));
-    float opacity = mix(background_opacity, 1.0, float(attributes & default_background));
+    float opacity = mix(background_opacity, 1.0, float((attributes & default_background) != 0));
 
     float is_strikethrough = float((attributes & attr_strikethrough) != 0);
     float is_underline = float((attributes & attr_underline) != 0);
@@ -166,9 +171,10 @@ void fragment() {
     // if ((int(grid_uv.y) + int(grid_uv.x)) % 2 == 0) {
     //     bg_color = vec3(bg_color.r + 0.1, bg_color.g + 0.1, bg_color.b + 0.1);
     // }
-
-    if (is_within_bounds(cell_uv, plane_bounds) || check(attributes, attr_hidden) || out_of_range) {
-        COLOR = vec4(bg_color, opacity);
+    
+    vec3 background = textureLod(SCREEN_TEXTURE, SCREEN_UV, background_blur).rgb;
+    if (is_within_bounds(cell_uv, plane_bounds) || check(attributes, attr_hidden) || out_of_range || char_id == 0) {
+        COLOR.rgb = mix(background, bg_color, opacity);
     } else {
         // Get sharp text from msdf
         vec3 msdf_sample = texture(font_atlas, atlas_uv).rgb;
@@ -179,7 +185,7 @@ void fragment() {
 
         float visibility = clamp(sig_dist * msdf_pixel_range + 0.25, 0.0, 1.0);
 
-        COLOR = vec4(mix(bg_color, fg_color, visibility), mix(opacity, 1.0, visibility));
+        COLOR.rgb = vec3(mix(background, mix(bg_color, fg_color, visibility), mix(opacity, 1.0, visibility)));
     }
 
     float line_mask = 0.0;
@@ -193,7 +199,7 @@ void fragment() {
     }
 
     bool is_cursor_cell = ivec2(cell_coord)  == cursor_pos;
-    bool do_cursor = fract(TIME * cursor_blink_speed) < 0.5;
+    bool do_cursor = fract(TIME * 0.75) < 0.5 || TIME < cursor_blink_delay;
     if (is_cursor_cell && cursor_visible && cell_uv.y > 0.75 && do_cursor && !out_of_range) {
         COLOR = invert_color(COLOR);
         COLOR.w = 1.0;

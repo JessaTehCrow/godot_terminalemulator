@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="TerminalFont" load_steps=4 format=3 uid="uid://eq5inmyo5t7j"]
+
+[ext_resource type="Texture2D" uid="uid://grvej84ci30k" path="res://fonts/data/JuliaMono/atlas.png" id="1_3ulrp"]
+[ext_resource type="Script" uid="uid://crm5s3atm3kyc" path="res://scripts/font.gd" id="1_tq0yu"]
+[ext_resource type="Texture2D" uid="uid://bevcco2k07soq" path="res://fonts/data/JuliaMono/font_lut.exr" id="2_q07ft"]
+
+[resource]
+script = ExtResource("1_tq0yu")
+name = "JuliaMono"
+atlas = ExtResource("1_3ulrp")
+lookup_table = ExtResource("2_q07ft")
+lut_size = 512
+weight_offset = 0.075
+metadata/_custom_type_script = "uid://crm5s3atm3kyc"

@@ -6,8 +6,10 @@
 
 [resource]
 script = ExtResource("1_ks1bg")
+name = "Cascadia Mono"
 atlas = ExtResource("1_cq5fe")
 lookup_table = ExtResource("2_4mt0n")
 lut_size = 512
 invalid_character_code = 11034
+weight_offset = 0.1
 metadata/_custom_type_script = "uid://crm5s3atm3kyc"

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bfd574plx6ch"
-path="res://.godot/imported/font_lut.exr-b7e6ab86ef1f4cda6598db55c8d1acd9.ctex"
+uid="uid://grvej84ci30k"
+path="res://.godot/imported/atlas.png-77b8a43862590474479fe4d4794c8842.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://fonts/data/loveska/font_lut.exr"
-dest_files=["res://.godot/imported/font_lut.exr-b7e6ab86ef1f4cda6598db55c8d1acd9.ctex"]
+source_file="res://fonts/data/JuliaMono/atlas.png"
+dest_files=["res://.godot/imported/atlas.png-77b8a43862590474479fe4d4794c8842.ctex"]
 
 [params]
 

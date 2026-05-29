@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="TerminalFont" load_steps=4 format=3 uid="uid://cle4jhesudfv"]
+
+[ext_resource type="Script" uid="uid://crm5s3atm3kyc" path="res://scripts/font.gd" id="1_g7e27"]
+[ext_resource type="Texture2D" uid="uid://bnbxhd724jcyx" path="res://fonts/data/FiraCode/atlas.png" id="1_wbt75"]
+[ext_resource type="Texture2D" uid="uid://2u0d5pi1mvy7" path="res://fonts/data/FiraCode/font_lut.exr" id="2_10nrj"]
+
+[resource]
+script = ExtResource("1_g7e27")
+name = "FiraCode"
+atlas = ExtResource("1_wbt75")
+lookup_table = ExtResource("2_10nrj")
+lut_size = 512
+weight_offset = 0.1
+metadata/_custom_type_script = "uid://crm5s3atm3kyc"

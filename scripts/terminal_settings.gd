@@ -6,13 +6,17 @@ class_name TerminalSettings
 
 
 ## Default background color
-@export var background_color:Color = Color()
+@export var background_color:Color = Color("black")
 
 ## Default text color
 @export var foreground_color:Color = Color("#bfbfbf")
 
 ## How opague the background is (higher = more)
-@export var background_opacity:float = 1.0;
+@export_range(0.0, 1.0, 0.05) var background_opacity:float = 1.0;
+
+## Amount of background blur to apply.  
+## (Only shows if background opacity is less than 1)
+@export_range(0.0, 5.0, 0.1) var background_blur:float = 0.0;
 
 ## Times per second (bigger = faster)
 @export var cursor_blink_speed:float = 1.0
@@ -31,33 +35,33 @@ class_name TerminalSettings
 @export var rainbow_speed:float = 0.1;
 
 
-
 @export_group("Colors")
 
 @export_subgroup("Normal")
 @export var black:Color = Color("Black")
-@export var red:Color = Color("#de4b55")
-@export var green:Color = Color("#69c942")
-@export var yellow:Color = Color("#ded33e")
-@export var blue:Color = Color("#3068d9")
-@export var magenta:Color = Color("#af32c8")
-@export var cyan:Color = Color("#36b4c7")
-@export var white:Color = Color("#e2e2e2")
+@export var red:Color = Color("#C37372")
+@export var green:Color = Color("#72C373")
+@export var yellow:Color = Color("#C2C372")
+@export var blue:Color = Color("#7372C3")
+@export var magenta:Color = Color("#C372C2")
+@export var cyan:Color = Color("#72C2C3")
+@export var white:Color = Color("#D9D9D9")
+
 
 @export_subgroup("Bright")
 @export var bright_black:Color = Color("#404040")
-@export var bright_red:Color = Color("Red")
-@export var bright_green:Color = Color("Green")
-@export var bright_yellow:Color = Color("Yellow")
-@export var bright_blue:Color = Color("Blue")
-@export var bright_magenta:Color = Color("Magenta")
-@export var bright_cyan:Color = Color("Cyan")
-@export var bright_white:Color = Color("White")
+@export var bright_red:Color = Color("#DBAAAA")
+@export var bright_green:Color = Color("#AADBAA")
+@export var bright_yellow:Color = Color("#DADBAA")
+@export var bright_blue:Color = Color("#AAAADB")
+@export var bright_magenta:Color = Color("#DBAADA")
+@export var bright_cyan:Color = Color("#AADADB")
+@export var bright_white:Color = Color("FFFFFF")
 
 var colors
 var bright_colors
 
-func _init():
+func initialize_arrays():
     colors = [black, red, green, yellow, blue, magenta, cyan, white]
     bright_colors = [bright_black, bright_red, bright_green, bright_yellow, bright_blue, bright_magenta, bright_cyan, bright_white]
 

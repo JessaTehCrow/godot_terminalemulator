@@ -4,6 +4,7 @@ class_name BufferState4
 const BYTE_SIZE:int = 16
 
 var cursor_state:CursorState
+var saved_state: Dictionary
 var terminal_settings:TerminalSettings
 
 var buffer_shift:int # < circular shift count
@@ -39,9 +40,6 @@ var color_cache:int
 var empty_char:PackedByteArray
 var empty_line:PackedByteArray
 
-var zero_char:PackedByteArray
-var zero_line:PackedByteArray
-
 var _time_check:Callable
 var _parent_flush:Callable
 var _check_interval:int
@@ -57,17 +55,12 @@ func _init(size_x:int, size_y:int, buffer_lines:int, settings:TerminalSettings, 
 
     scroll = 0
     cursor_state = cursor
+    saved_state = cursor_state.get_state()
     cursor_position = Vector2i.ZERO
     selection = Vector2i(-1, -1)
 
     buffer_size = Vector2i(size_x, buffer_lines)
     viewport_size = Vector2i(size_x, size_y)
-    
-    zero_char = PackedByteArray()
-    zero_char.resize(BYTE_SIZE)
-
-    zero_line = PackedByteArray()
-    zero_line.resize(size_x * BYTE_SIZE)
 
     reset_empties()
     setup_buffers()
@@ -100,6 +93,7 @@ func setup_buffers():
 
     buffer_shift = 0
     buffer_head = 0
+    clear_all()
 
 
 ### Utility functions ###
@@ -122,8 +116,9 @@ func blit() -> Image:
                 var head_index:int = posmod(buffer_head + (i + scroll) - scroll_region.x, buffer_size.y) * buffer_size.x * BYTE_SIZE
                 result.append_array(buffer.slice(head_index, head_index + (buffer_size.x * BYTE_SIZE)))
             else: # Scroll past visible
-                result.resize(result.size() + (viewport_size.x * BYTE_SIZE))
-            
+                result.append_array(create_empty_lines(1))
+                # result.resize(result.size() + (viewport_size.x * BYTE_SIZE))
+
         else: # Default line
             idx = viewport_indices[i + scroll] * viewport_size.x * BYTE_SIZE
             result.append_array(viewport.slice(idx, idx + (viewport_size.x * BYTE_SIZE)))
@@ -188,7 +183,6 @@ func reset_empties():
 
 ### Cursor position functions ###
 func set_cursor(x:int=0, y:int=0):
-    print(x, y)
     cursor_position.x = clamp(x, 0, viewport_size.x - 1)
     cursor_position.y = clamp(y, 0, viewport_size.y - 1)
     wrap_pending = false
@@ -211,10 +205,15 @@ func move_cursor(x:int=0, y:int=0):
     wrap_pending = false
 
 func save_cursor():
+    saved_state = cursor_state.get_state()
     saved_cursor = cursor_position
 
 func restore_cursor():
+    cursor_state.set_state(saved_state)
     cursor_position = saved_cursor
+
+func restore_cursor_state():
+    cursor_state.set_state(saved_state)
 
 func next_line(reset_cursor:bool=true, count:int=1):
     for x in count:
@@ -249,12 +248,13 @@ func pop_last_from_buffer() -> Array:
 
     buffer_line_depth[buffer_head] = 0
     buffer_stream.seek(target)
-    buffer_stream.put_data(zero_line)
+    buffer_stream.put_data(create_empty_lines(1))
     buffer_head = posmod(buffer_head - 1, buffer_size.y)
 
     return [data[1], depth]
 
 func insert_into_buffer(data:PackedByteArray, depth:int):
+    if buffer_line_depth.size() == 0: return
     buffer_stream.seek(buffer_head * viewport_size.x * BYTE_SIZE)
     buffer_stream.put_data(data)
     buffer_line_depth[buffer_head] = depth
@@ -264,6 +264,8 @@ func insert_into_buffer(data:PackedByteArray, depth:int):
 
 
 ### Screen state functions ###
+
+# Take last line from history back into viewport
 func scroll_down(pull_from_history:bool=false, count:int=1):
     for x in count:
         shift(viewport_indices, scroll_region.x, scroll_region.y - scroll_region.x)
@@ -278,10 +280,9 @@ func scroll_down(pull_from_history:bool=false, count:int=1):
         viewport_line_depth[scroll_region.x] = new_depth
         viewport_stream.seek(index * viewport_size.x * BYTE_SIZE)
         viewport_stream.put_data(new_line)
-    
-    print(buffer_head)
 
 
+# Move first line into scroll history
 func scroll_up(count:int=1):
     var empty := create_empty_lines(1)
     if scroll > 0:
@@ -316,7 +317,7 @@ func clear_line():
 func clear_rest_of_line():
     var physical:int = viewport_indices[cursor_position.y]
     var start_index:int = (physical * viewport_size.x + cursor_position.x) * BYTE_SIZE
-    var count:int = viewport_size.x - cursor_position.x + 1
+    var count:int = (viewport_size.x - cursor_position.x)
     
     viewport_stream.seek(start_index)
     viewport_stream.put_data(create_empty_chars(count))
@@ -356,7 +357,7 @@ func clear_begin_of_screen():
         viewport_stream.put_data(empty)
         viewport_line_depth[physical] = 0
 
-func clear_scroll():
+func clear_scroll_region():
     var empty:PackedByteArray = create_empty_lines(1)
     for x in range(scroll_region.x, scroll_region.y):
         var physical:int = viewport_indices[x + scroll_region.x]
@@ -372,14 +373,18 @@ func clear_screen():
     viewport_stream.data_array = viewport
     viewport_line_depth.fill(0)
 
-func clear_all():
-    clear_screen()
+func clear_history():
     buffer = PackedByteArray()
-    buffer_line_depth = []
-    cursor_position = Vector2i(0,0)
-    scroll_region = Vector2i(0, viewport_size.y-1)
+    buffer.resize(buffer_size.x * buffer_size.y * BYTE_SIZE)
+    buffer_line_depth.fill(0)
     buffer_head = 0
     buffer_shift = 0
+
+func clear_all():
+    clear_screen()
+    clear_history()
+    cursor_position = Vector2i(0,0)
+    scroll_region = Vector2i(0, viewport_size.y-1)
 
 func tab(count:int=1):
     var offset = 8 - (cursor_position.x % 8)
