@@ -5,6 +5,7 @@ extends Node
 var terminal: TerminalBuffer3
 var line_editor: LineEditor
 var raw_events: Array[int]
+var trie: Dictionary
 
 const prompt:String = "\u001b[0m\u001b[44;30m blackfeather@devbuild \u001b[34;45m\u001b[90m ~/debug_commands \u001b[35;49m\u001b[0m\n$ "
 
@@ -393,12 +394,12 @@ func _lineedit_send(message:String):
     print("end command")
     line_editor.input_state = line_editor.INPUT_STATES.INACTIVE
     await terminal.write("\u001b[?25l")
-    line_editor.set_prompt(prompt)
+    line_editor.set_prompt(prompt, trie)
 
 
 func _initialized():
     await info([])
-    line_editor.set_prompt(prompt)
+    line_editor.set_prompt(prompt, trie)
 
 func _sigint():
     await terminal.print("\u001b[31mSigint received; Non functioning for now\u001b[0m")
@@ -411,6 +412,22 @@ func raw_data(keycode:int):
 func resized():
     terminal.rescale()
 
+func build_trie():
+    var result:Dictionary = {}
+    for command in commands.keys():
+        var temp = result
+        for c in command:
+            if c in temp:
+                temp = temp[c]
+            else:
+                temp[c] = {}
+                temp = temp[c]
+        temp["_meta"] = {
+            "type": "command"
+        }
+    trie = result
+
+
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
     get_tree().root.size_changed.connect(resized)
@@ -422,3 +439,4 @@ func _ready() -> void:
     terminal.initialized.connect(_initialized)
     line_editor.sigint.connect(_sigint)
     line_editor.send_raw.connect(raw_data)
+    build_trie()
