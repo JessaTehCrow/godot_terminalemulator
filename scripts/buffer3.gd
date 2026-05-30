@@ -10,8 +10,8 @@ signal bell()
 
 
 @export var line_buffer_amount:int = 1000
-@export var character_size:int = 1
 @export var terminal_settings:TerminalSettings
+var character_size:int = 1
 var font
 
 var ansi_parser:AnsiParser
@@ -29,6 +29,7 @@ var focused:bool
 var report_focus:bool
 var report_mouse:bool
 var mouse_mode:MOUSE_REPORT_MODE
+var cursor_blink_delay:float = 0
 
 var is_alt_buffer:bool
 var main_buffer:BufferState4
@@ -80,6 +81,7 @@ func _ready():
     title = "Terminal"
     # var e:Timer = get_parent().get_node("Timer")
     # e.timeout.connect(debug_write)
+    character_size = terminal_settings.character_size
 
     cell_size = Vector2(1*character_size, 2*character_size)
     _calc_window_size()
@@ -113,11 +115,13 @@ func _ready():
     material.set_shader_parameter("invalid_character_code", font.invalid_character_code)
 
     # Set shader visual stuff
+    material.set_shader_parameter("msdf_pixel_range", min(6, terminal_settings.character_size / 3.0))
     material.set_shader_parameter("blink_enabled", terminal_settings.blink_enabled)
     material.set_shader_parameter("cursor_blink_speed", terminal_settings.cursor_blink_speed)
     material.set_shader_parameter("rainbow_enabled", terminal_settings.rainbow_enabled)
     material.set_shader_parameter("rainbow_speed", terminal_settings.rainbow_speed)
     material.set_shader_parameter("background_opacity", terminal_settings.background_opacity)
+    set_blink_delay(cursor_blink_delay)
     initialized.emit()
 
     # await write("\u001b[8A\u001b[2K")
@@ -354,14 +358,15 @@ var resize_dir = Vector2.ZERO
 #             resizing = false
 
 
-func _is_on_edge(pos):
-    resize_dir = Vector2.ZERO
-    if pos.x >= size.x - resize_margin:
-        resize_dir.x = 1
-    elif pos.x <= resize_margin:
-        resize_dir.x = -1
-    if pos.y >= size.y - resize_margin:
-        resize_dir.y = 1
-    elif pos.y <= resize_margin:
-        resize_dir.y = -1
-    return resize_dir != Vector2.ZERO
+func set_blink_delay(time:float):
+    cursor_blink_delay = max(0, time)
+    if cursor_blink_delay == 0:
+        material.set_shader_parameter("blink_active", true)
+    else:
+        material.set_shader_parameter("blink_active", false)
+
+func _process(delta: float) -> void:
+    if cursor_blink_delay > 0:
+        cursor_blink_delay = max(0, cursor_blink_delay - delta)
+        if cursor_blink_delay == 0:
+            material.set_shader_parameter("blink_active", true)

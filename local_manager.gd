@@ -33,7 +33,17 @@ func menu_input(message:String, options:Array):
         elif result == Key.KEY_ESCAPE:
             selected = -1
             break
-        
+        elif result < 419_000:
+            var temp = []
+            for i in options.size():
+                var option = options[i]
+                if str(option).to_lower()[0] == char(result).to_lower():
+                    temp.append(i)
+
+            if temp.size() != 1: continue
+            selected = temp[0]
+            break
+
         selected = posmod(selected, options.size())
         await terminal.write("\u001b[%dA\r" % options.size())
         for x in options.size():
@@ -381,17 +391,16 @@ var commands:Dictionary = {
 }
 
 func _lineedit_send(message:String):
-    terminal.material.set_shader_parameter("cursor_blink_delay", 0)
+    terminal.set_blink_delay(0)
     var raw = message.split(" ")
     if message != "":
         if raw[0] in commands:
-            print("running command")
             var err = await commands[raw[0]][1].call(raw.slice(1))
             if err != null:
                 await terminal.print("\u001b[31m"+err+"\u001b[0m")
         else:
             await terminal.print("Unknown command: " + raw[0])
-    print("end command")
+
     line_editor.input_state = line_editor.INPUT_STATES.INACTIVE
     await terminal.write("\u001b[?25l")
     line_editor.set_prompt(prompt, trie)

@@ -190,9 +190,10 @@ func update_viewport_suggestion(suggestion:String, others:Array=[]):
         if text.length() > 15:
             text = text.substr(0, 12) + "..."
 
-        await terminal.write(prompt_input + others[x] + "\u001b[0m ", true)
+        await terminal.write(prompt_input + others[x] + "\u001b[0m   ", true)
     
     await cursor_to_position((prompt_input + suggestion).length())
+
 
 func handle_inactive(event: InputEventKey):
     buffer.append(event)
@@ -269,9 +270,10 @@ func handle_active(event: InputEventKey):
                     prompt_input = history[-history_index]
                 cursor_position = prompt_input.length()
         "Tab":
-            input_state = INPUT_STATES.AUTOCOMPLETE
-            tab_offset = -1
-            await handle_autocomplete(event)
+            if prompt_offset > 0:
+                input_state = INPUT_STATES.AUTOCOMPLETE
+                tab_offset = -1
+                await handle_autocomplete(event)
 
     if input_state == INPUT_STATES.ACTIVE:
         if event.keycode < 419000:
@@ -279,6 +281,7 @@ func handle_active(event: InputEventKey):
             cursor_position += 1
         
         await update_viewport()
+
 
 func handle_autocomplete(event: InputEventKey):
     var label = event.as_text_key_label()
@@ -328,7 +331,7 @@ func _user_input(event: InputEvent) -> void:
     var key:InputEventKey = event
     var modifiers = key.get_modifiers_mask()
 
-    terminal.material.set_shader_parameter("cursor_blink_delay", (Time.get_ticks_msec() / 1000.0) + 0.1)
+    terminal.set_blink_delay(0.3)
 
     if key.as_text_key_label() == "Ctrl+C":
         sigint.emit()

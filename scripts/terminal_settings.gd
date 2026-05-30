@@ -18,6 +18,9 @@ class_name TerminalSettings
 ## (Only shows if background opacity is less than 1)
 @export_range(0.0, 5.0, 0.1) var background_blur:float = 0.0;
 
+## How big the text is
+@export_range(4, 30, 1) var character_size:int = 9;
+
 ## Times per second (bigger = faster)
 @export var cursor_blink_speed:float = 1.0
 

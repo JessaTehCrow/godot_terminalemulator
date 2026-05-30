@@ -20,14 +20,14 @@ uniform ivec2 selection = ivec2(-1, -1);
 uniform ivec2 cursor_pos;
 uniform bool cursor_visible = true;
 uniform float cursor_blink_speed = 1.0;
-uniform float cursor_blink_delay; // (TIME + n), when smaller the cursor does not blink, when bigger the cursor blinks
+uniform bool blink_active = true; // False if blink delay is active; At which point the cursor is always visible
+uniform bool blink_enabled = true;
 
 
 // Color stuff
 uniform bool rainbow_enabled = true;
 uniform float rainbow_speed = 0.1;
 
-uniform bool blink_enabled = true;
 uniform float character_blink_speed = 1;
 
 // Character stuff
@@ -199,8 +199,8 @@ void fragment() {
     }
 
     bool is_cursor_cell = ivec2(cell_coord)  == cursor_pos;
-    bool do_cursor = fract(TIME * 0.75) < 0.5 || TIME < cursor_blink_delay;
-    if (is_cursor_cell && cursor_visible && cell_uv.y > 0.75 && do_cursor && !out_of_range) {
+    bool do_cursor_blink = fract(TIME * cursor_blink_speed) < 0.5;
+    if (is_cursor_cell && cursor_visible && cell_uv.y > 0.75 && (do_cursor_blink || !blink_active || !blink_enabled) && !out_of_range) {
         COLOR = invert_color(COLOR);
         COLOR.w = 1.0;
     }

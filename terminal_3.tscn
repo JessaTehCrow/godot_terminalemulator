@@ -22,13 +22,13 @@ shader_parameter/selection = Vector2i(-1, -1)
 shader_parameter/cursor_pos = Vector2i(0, 0)
 shader_parameter/cursor_visible = true
 shader_parameter/cursor_blink_speed = 0.27
-shader_parameter/cursor_blink_delay = 0.0
+shader_parameter/blink_active = false
+shader_parameter/blink_enabled = true
 shader_parameter/rainbow_enabled = true
 shader_parameter/rainbow_speed = 0.1
-shader_parameter/blink_enabled = true
 shader_parameter/character_blink_speed = 0.5
 shader_parameter/bold_weight = 0.2
-shader_parameter/msdf_pixel_range = 3.0
+shader_parameter/msdf_pixel_range = 1.333
 shader_parameter/invalid_char_code = 65533
 shader_parameter/font_weight = 1.0
 shader_parameter/line_thickness = 0.025
@@ -57,7 +57,6 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 focus_mode = 1
 script = ExtResource("2_dckb6")
-character_size = 9
 terminal_settings = SubResource("Resource_mx7sg")
 
 [node name="LineEditor" type="Node" parent="."]
